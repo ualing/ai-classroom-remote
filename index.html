@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="data:,">
+<title>AI課堂頻道遙控器｜呂岳霖線上研習</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#050914; --panel:#0a1224; --panel2:#0d1830; --line:rgba(148,184,255,.18);
+  --text:#f4f7ff; --muted:#a9b8d6; --gold:#e8c476; --gold2:#fff0bd;
+  --accent:#ff8a3d; --accent-soft:rgba(255,138,61,.22);
+  --radius:24px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; min-height:100vh; color:var(--text); overflow-x:hidden;
+  font-family:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
+  background:
+    radial-gradient(900px 520px at 18% -8%, rgba(56,105,255,.28), transparent 62%),
+    radial-gradient(820px 500px at 88% -6%, var(--accent-soft), transparent 60%),
+    linear-gradient(180deg,#07101f 0%,var(--bg) 46%,#03060e 100%);
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  transition:background .6s ease;
+}
+button,a{-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit}
+a{color:inherit}
+
+/* ---------- 舞台投射燈 ---------- */
+.stage-lights{position:fixed; inset:0; overflow:hidden; pointer-events:none; z-index:0}
+.beam{
+  position:absolute; top:-12vh; width:34vw; min-width:240px; height:88vh;
+  clip-path:polygon(46% 0,54% 0,100% 100%,0 100%);
+  background:linear-gradient(180deg,rgba(255,255,255,.20),var(--accent-soft) 42%,transparent 82%);
+  filter:blur(10px); opacity:.55; transform-origin:50% 0; mix-blend-mode:screen;
+  animation:sway 9s ease-in-out infinite alternate, flicker 3.8s ease-in-out infinite;
+}
+.beam:nth-child(1){left:2vw; animation-delay:-1s,-.4s}
+.beam:nth-child(2){left:27vw; animation-duration:11s,4.6s; animation-delay:-4s,-2s; opacity:.42}
+.beam:nth-child(3){right:24vw; animation-duration:10s,4.1s; animation-delay:-2s,-1.2s; opacity:.46}
+.beam:nth-child(4){right:1vw; animation-duration:12s,5s; animation-delay:-6s,-3s}
+@keyframes sway{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+@keyframes flicker{0%,100%{opacity:.34}18%{opacity:.62}34%{opacity:.42}52%{opacity:.72}71%{opacity:.46}86%{opacity:.6}}
+.stars{position:absolute; inset:0;
+  background-image:
+    radial-gradient(1.5px 1.5px at 8% 18%,rgba(255,255,255,.9),transparent 60%),
+    radial-gradient(1px 1px at 18% 42%,rgba(255,240,189,.8),transparent 60%),
+    radial-gradient(1.6px 1.6px at 33% 12%,rgba(255,255,255,.75),transparent 60%),
+    radial-gradient(1px 1px at 47% 30%,rgba(170,220,255,.85),transparent 60%),
+    radial-gradient(1.4px 1.4px at 61% 16%,rgba(255,255,255,.8),transparent 60%),
+    radial-gradient(1px 1px at 74% 38%,rgba(255,240,189,.75),transparent 60%),
+    radial-gradient(1.7px 1.7px at 86% 14%,rgba(255,255,255,.9),transparent 60%),
+    radial-gradient(1px 1px at 94% 46%,rgba(170,220,255,.8),transparent 60%),
+    radial-gradient(1.2px 1.2px at 26% 64%,rgba(255,255,255,.55),transparent 60%),
+    radial-gradient(1.2px 1.2px at 68% 70%,rgba(255,255,255,.5),transparent 60%);
+  animation:twinkle 4.5s ease-in-out infinite alternate}
+@keyframes twinkle{from{opacity:.45}to{opacity:1}}
+.floor-glow{position:absolute; left:50%; bottom:-22vh; width:110vw; height:46vh; transform:translateX(-50%);
+  background:radial-gradient(ellipse at center,var(--accent-soft),transparent 66%); filter:blur(18px)}
+
+.wrap{position:relative; z-index:1; width:min(1440px,100%); margin:0 auto; padding:26px clamp(16px,3vw,42px) 0}
+
+/* ---------- 標題 ---------- */
+header{display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:18px 28px; margin-bottom:22px}
+.brand{display:flex; align-items:center; gap:16px; min-width:min(100%,560px)}
+.play-badge{flex:0 0 auto; width:62px; height:62px; border-radius:18px; display:grid; place-items:center;
+  background:linear-gradient(145deg,#ffe9ad,#d9a94f 55%,#9a6b22);
+  box-shadow:0 12px 34px rgba(217,169,79,.35), inset 0 1px 0 rgba(255,255,255,.75)}
+.play-badge svg{width:28px;height:28px;fill:#231603;margin-left:4px}
+h1{margin:0; font-family:"Noto Serif TC",serif; font-weight:900; letter-spacing:.02em;
+  font-size:clamp(2rem,4.6vw,3.55rem); line-height:1.08;
+  background:linear-gradient(92deg,#fff6d8 0%,var(--gold) 42%,#b9822e 72%,#ffe9ad 100%);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+  filter:drop-shadow(0 4px 18px rgba(232,196,118,.22))}
+.subtitle{margin:8px 0 0; color:#cfe0ff; font-size:clamp(.95rem,1.6vw,1.12rem); font-weight:700; letter-spacing:.04em}
+.stats{display:flex; flex-wrap:wrap; gap:9px; justify-content:flex-end}
+.stat{padding:9px 15px; border:1px solid var(--line); border-radius:999px; background:rgba(10,18,36,.72);
+  color:#dbe7ff; font-weight:700; font-size:.92rem; backdrop-filter:blur(8px); white-space:nowrap}
+.stat b{color:var(--gold2)}
+
+/* ---------- 主版面 ---------- */
+.layout{display:grid; grid-template-columns:minmax(0,1fr) 368px; gap:clamp(18px,2.4vw,34px); align-items:start}
+.screen-col{min-width:0}
+.player-shell{position:relative; padding:10px; border-radius:28px;
+  background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.03) 38%,rgba(0,0,0,.35));
+  border:1px solid color-mix(in srgb,var(--accent) 55%,transparent);
+  box-shadow:0 0 0 1px rgba(255,255,255,.05),0 24px 70px rgba(0,0,0,.55),0 0 54px var(--accent-soft);
+  transition:border-color .45s ease, box-shadow .45s ease}
+.player{position:relative; aspect-ratio:16/9; border-radius:20px; overflow:hidden; background:#000}
+.player iframe{position:absolute; inset:0; width:100%; height:100%; border:0; display:block; background:#000}
+.now-bar{display:flex; align-items:center; gap:10px; padding:12px 8px 2px; color:#dbe7ff; font-weight:700; font-size:.95rem}
+.eq{display:inline-flex; align-items:flex-end; gap:3px; height:16px}
+.eq i{display:block; width:4px; border-radius:2px; background:var(--accent); animation:eq .9s ease-in-out infinite alternate}
+.eq i:nth-child(1){height:7px}.eq i:nth-child(2){height:15px;animation-delay:-.3s}.eq i:nth-child(3){height:10px;animation-delay:-.55s}
+@keyframes eq{from{transform:scaleY(.35)}to{transform:scaleY(1)}}
+.now-bar .hint{margin-left:auto; color:var(--muted); font-weight:500; font-size:.85rem}
+
+.info{margin-top:18px; padding:clamp(20px,2.6vw,32px); border-radius:var(--radius);
+  background:linear-gradient(165deg,rgba(17,29,54,.92),rgba(7,13,26,.94));
+  border:1px solid var(--line); box-shadow:0 22px 54px rgba(0,0,0,.42)}
+.info-meta{display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; color:var(--accent); font-weight:900; letter-spacing:.03em}
+.info-meta .occ{color:var(--muted); font-weight:700}
+.info h2{margin:12px 0 10px; font-size:clamp(1.55rem,3vw,2.35rem); line-height:1.28; font-weight:900}
+.info .summary{margin:0; color:#d7e3fa; font-size:1.05rem; line-height:1.75}
+.info-grid{display:grid; grid-template-columns:1.25fr .75fr; gap:24px; margin-top:22px}
+.info h3{margin:0 0 12px; font-size:.95rem; letter-spacing:.14em; color:var(--gold)}
+.points{margin:0; padding:0; list-style:none; display:grid; gap:10px}
+.points li{display:flex; gap:10px; line-height:1.6; color:#e6eeff}
+.points li::before{content:""; flex:0 0 auto; width:8px; height:8px; margin-top:9px; border-radius:50%;
+  background:var(--accent); box-shadow:0 0 12px var(--accent)}
+.tags{display:flex; flex-wrap:wrap; gap:8px}
+.tag{padding:7px 12px; border-radius:999px; background:rgba(255,255,255,.06); border:1px solid var(--line);
+  font-size:.88rem; font-weight:700; color:#dbe7ff}
+.resource{display:inline-flex; align-items:center; gap:9px; min-height:44px; margin-top:18px; padding:10px 16px;
+  border-radius:13px; text-decoration:none; font-weight:900; color:#101827;
+  background:linear-gradient(135deg,var(--gold2),var(--gold)); box-shadow:0 10px 26px rgba(232,196,118,.25)}
+.resource:hover{filter:brightness(1.06)}
+
+/* ---------- 遙控器 ---------- */
+.remote{position:sticky; top:18px; padding:20px 18px 22px; border-radius:46px;
+  background:
+    radial-gradient(120% 60% at 50% 0%,rgba(255,255,255,.13),transparent 55%),
+    linear-gradient(165deg,#1b2947 0%,#0c1528 52%,#070d1a 100%);
+  border:1px solid rgba(170,200,255,.28);
+  box-shadow:0 34px 80px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.22),inset 0 -18px 34px rgba(0,0,0,.45)}
+.ir-window{height:26px; margin:2px 34px 16px; border-radius:999px; position:relative;
+  background:linear-gradient(180deg,#3a0d16,#160409); border:1px solid rgba(255,120,140,.28);
+  box-shadow:inset 0 3px 8px rgba(0,0,0,.8)}
+.ir-window::after{content:""; position:absolute; left:50%; top:50%; width:11px; height:11px; border-radius:50%;
+  transform:translate(-50%,-50%); background:#ff3b57; box-shadow:0 0 16px #ff3b57,0 0 34px rgba(255,59,87,.7);
+  animation:power 2.6s ease-in-out infinite}
+@keyframes power{0%,100%{opacity:.65}50%{opacity:1}}
+.remote-brand{text-align:center; margin-bottom:16px}
+.remote-brand .name{font-family:"Noto Serif TC",serif; font-weight:900; font-size:1.42rem; letter-spacing:.05em;
+  background:linear-gradient(92deg,#fff6d8,var(--gold),#c99a45); -webkit-background-clip:text; background-clip:text; color:transparent}
+.remote-brand .sub{margin-top:4px; color:var(--muted); font-size:.84rem; letter-spacing:.34em; text-indent:.34em}
+.channel-grid{display:grid; grid-template-columns:1fr 1fr; gap:11px}
+.channel{position:relative; display:block; border-radius:17px; overflow:hidden; text-decoration:none; aspect-ratio:4/3.15;
+  background:#000; border:2px solid rgba(255,255,255,.10);
+  box-shadow:0 8px 20px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.18);
+  transition:transform .16s ease,border-color .25s ease,box-shadow .25s ease}
+.channel img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block}
+.channel::after{content:""; position:absolute; inset:0;
+  background:linear-gradient(180deg,rgba(0,0,0,.18),transparent 38%,rgba(0,0,0,.88) 88%)}
+.channel:hover{transform:translateY(-2px)}
+.channel:active{transform:translateY(1px) scale(.985)}
+.channel:focus-visible,.pad-btn:focus-visible,.timeline-card:focus-visible,.resource:focus-visible{
+  outline:3px solid var(--gold2); outline-offset:3px}
+.channel.active{border-color:var(--ch); box-shadow:0 0 0 2px color-mix(in srgb,var(--ch) 55%,transparent),0 0 26px color-mix(in srgb,var(--ch) 55%,transparent)}
+.ch-badge{position:absolute; z-index:2; top:8px; left:8px; padding:4px 10px; border-radius:9px;
+  background:var(--ch); color:#10131c; font-weight:900; font-size:.95rem; line-height:1.25;
+  box-shadow:0 6px 16px rgba(0,0,0,.4)}
+.ch-play{position:absolute; z-index:2; top:42%; left:50%; transform:translate(-50%,-50%);
+  width:38px; height:38px; border-radius:50%; display:grid; place-items:center;
+  background:color-mix(in srgb,var(--ch) 88%,transparent); box-shadow:0 8px 22px rgba(0,0,0,.45)}
+.ch-play svg{width:16px;height:16px;fill:#10131c;margin-left:2px}
+.channel.active .ch-play{display:none}
+.ch-eq{position:absolute; z-index:2; top:42%; left:50%; transform:translate(-50%,-50%); display:none;
+  align-items:flex-end; gap:4px; height:26px; padding:7px 10px; border-radius:999px; background:rgba(0,0,0,.55)}
+.ch-eq i{display:block;width:5px;border-radius:3px;background:var(--ch);animation:eq .8s ease-in-out infinite alternate}
+.ch-eq i:nth-child(1){height:10px}.ch-eq i:nth-child(2){height:22px;animation-delay:-.25s}.ch-eq i:nth-child(3){height:15px;animation-delay:-.5s}
+.channel.active .ch-eq{display:inline-flex}
+.ch-title{position:absolute; z-index:2; left:9px; right:9px; bottom:24px; font-size:.79rem; font-weight:900; line-height:1.35;
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; text-shadow:0 2px 8px #000}
+.ch-foot{position:absolute; z-index:2; left:9px; right:9px; bottom:6px; display:flex; justify-content:space-between;
+  font-size:.72rem; font-weight:700; color:#e8efff; text-shadow:0 1px 6px #000}
+.ch-foot .dur{padding:1px 6px; border-radius:6px; background:rgba(0,0,0,.68)}
+.pad{display:grid; grid-template-columns:1fr 74px 1fr; gap:11px; align-items:center; margin-top:17px}
+.pad-btn{min-height:52px; border:1px solid rgba(170,200,255,.24); border-radius:16px; cursor:pointer; font-weight:900;
+  background:linear-gradient(180deg,#26365c,#121e38); box-shadow:0 7px 18px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.2);
+  transition:transform .14s ease,filter .14s ease}
+.pad-btn:hover{filter:brightness(1.14)}
+.pad-btn:active{transform:translateY(2px)}
+.pad-btn.ok{width:74px;height:74px;border-radius:50%; font-size:1.12rem; color:#231603;
+  background:radial-gradient(circle at 35% 28%,#fff3cf,var(--gold) 58%,#a97c2c);
+  box-shadow:0 12px 28px rgba(217,169,79,.34),inset 0 2px 3px rgba(255,255,255,.8),inset 0 -8px 16px rgba(90,58,8,.45)}
+.remote-note{margin:14px 4px 0; text-align:center; color:#8296bb; font-size:.8rem; line-height:1.6}
+
+/* ---------- 成長歷程 ---------- */
+.timeline{margin-top:clamp(34px,5vw,58px)}
+.timeline-head{display:flex; flex-wrap:wrap; align-items:baseline; gap:10px 18px; margin-bottom:18px}
+.timeline-head h2{margin:0; font-family:"Noto Serif TC",serif; font-size:clamp(1.6rem,3vw,2.2rem); font-weight:900}
+.timeline-head p{margin:0; color:var(--muted); font-weight:700}
+.timeline-grid{position:relative; display:grid; grid-template-columns:repeat(3,1fr); gap:16px}
+.timeline-grid::before{content:""; position:absolute; left:2%; right:2%; top:34px; height:2px;
+  background:linear-gradient(90deg,transparent,rgba(232,196,118,.55),rgba(120,200,255,.55),transparent)}
+.timeline-card{position:relative; text-align:left; cursor:pointer; padding:20px; border-radius:20px;
+  background:linear-gradient(165deg,rgba(17,29,54,.9),rgba(7,13,26,.94)); border:1px solid var(--line);
+  box-shadow:0 18px 42px rgba(0,0,0,.36); transition:transform .18s ease,border-color .25s ease}
+.timeline-card:hover{transform:translateY(-3px); border-color:color-mix(in srgb,var(--ch) 65%,transparent)}
+.timeline-card.active{border-color:var(--ch); box-shadow:0 0 30px color-mix(in srgb,var(--ch) 32%,transparent)}
+.tl-dot{width:15px;height:15px;border-radius:50%;background:var(--ch);box-shadow:0 0 0 5px rgba(5,9,20,.9),0 0 18px var(--ch);margin-bottom:16px}
+.tl-meta{display:flex; justify-content:space-between; gap:10px; color:var(--muted); font-weight:900; font-size:.86rem}
+.tl-meta .ch{color:var(--ch)}
+.timeline-card h3{margin:9px 0 8px; font-size:1.08rem; line-height:1.5}
+.timeline-card p{margin:0; color:#b9c9e8; line-height:1.65; font-size:.92rem}
+
+/* ---------- 底部科技動畫 ---------- */
+.tech-footer{position:relative; margin-top:clamp(42px,6vw,72px); padding:34px 0 30px; overflow:hidden;
+  border-top:1px solid rgba(148,184,255,.16)}
+.grid-floor{position:absolute; left:-20%; right:-20%; bottom:-46px; height:190px; pointer-events:none;
+  background:
+    repeating-linear-gradient(90deg,rgba(94,200,255,.22) 0 1px,transparent 1px 54px),
+    repeating-linear-gradient(0deg,rgba(94,200,255,.20) 0 1px,transparent 1px 34px);
+  transform:perspective(420px) rotateX(62deg); transform-origin:bottom;
+  mask-image:linear-gradient(180deg,transparent,#000 42%)}
+.equalizer{position:relative; display:flex; align-items:flex-end; justify-content:center; gap:5px; height:74px; margin-bottom:24px}
+.equalizer i{display:block; width:min(14px,2.4vw); border-radius:6px 6px 2px 2px;
+  background:linear-gradient(180deg,var(--gold2),var(--accent) 55%,rgba(56,105,255,.15));
+  box-shadow:0 0 16px var(--accent-soft); animation:eqbar 1.15s ease-in-out infinite alternate}
+@keyframes eqbar{from{transform:scaleY(.22)}to{transform:scaleY(1)}}
+.marquee{position:relative; overflow:hidden; mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.marquee-track{display:flex; width:max-content; animation:marquee 34s linear infinite}
+.marquee span{padding:0 20px; white-space:nowrap; font-weight:900; letter-spacing:.08em; color:#9fd8ff;
+  text-shadow:0 0 18px rgba(94,200,255,.55)}
+.marquee span:nth-child(even){color:var(--gold)}
+@keyframes marquee{to{transform:translateX(-50%)}}
+.footer-brand{position:relative; margin-top:24px; text-align:center; color:#8296bb; font-weight:700; letter-spacing:.12em; font-size:.88rem}
+
+@media (max-width:1020px){
+  .layout{grid-template-columns:minmax(0,1fr) 330px}
+  .timeline-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:820px){
+  .wrap{padding-top:18px}
+  header{align-items:flex-start}
+  .stats{justify-content:flex-start}
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .remote{position:relative; top:auto; width:min(430px,100%); margin:4px auto 0}
+  .info-grid{grid-template-columns:1fr}
+  .now-bar .hint{display:none}
+  .beam{width:62vw}
+}
+@media (max-width:560px){
+  .brand{gap:12px}
+  .play-badge{width:50px;height:50px;border-radius:15px}
+  .stat{font-size:.84rem;padding:8px 12px}
+  .player-shell{padding:6px;border-radius:22px}
+  .player{border-radius:16px}
+  .timeline-grid{grid-template-columns:1fr}
+  .timeline-grid::before{display:none}
+  .remote{border-radius:38px;padding:17px 14px 19px}
+  .ch-title{font-size:.74rem}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important}
+}
+</style>
+</head>
+<body>
+<div class="stage-lights" aria-hidden="true">
+  <div class="beam"></div><div class="beam"></div><div class="beam"></div><div class="beam"></div>
+  <div class="stars"></div><div class="floor-glow"></div>
+</div>
+
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="play-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3.8v16.4c0 .9 1 1.5 1.8 1L21 13a1.15 1.15 0 0 0 0-2L7.8 2.8C7 2.3 6 2.9 6 3.8Z"/></svg></div>
+      <div>
+        <h1>AI課堂頻道遙控器</h1>
+        <p class="subtitle">呂岳霖線上研習｜2023–2026 六場 AI 教育研習，一支遙控器全收錄</p>
+      </div>
+    </div>
+    <div class="stats" aria-label="研習統計">
+      <span class="stat"><b>6</b> 場研習</span>
+      <span class="stat">總時長 <b>14 小時 12 分</b></span>
+      <span class="stat"><b>22</b> 種工具</span>
+      <span class="stat"><b>2023–2026</b> 研習歷程</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="screen-col" aria-label="影片預覽與研習資訊">
+      <div class="player-shell" id="playerShell">
+        <div class="player" id="player" aria-label="YouTube 影片播放窗格"></div>
+        <div class="now-bar">
+          <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span id="nowPlaying">正在播放 1 台</span>
+          <span class="hint">按數字鍵 1–6 也能轉台</span>
+        </div>
+      </div>
+
+      <article class="info" aria-live="polite">
+        <div class="info-meta">
+          <span id="infoChannel">1 台</span>
+          <span id="infoDate"></span>
+          <span id="infoDuration"></span>
+          <span class="occ" id="infoOccasion"></span>
+        </div>
+        <h2 id="infoTitle"></h2>
+        <p class="summary" id="infoSummary"></p>
+        <div class="info-grid">
+          <div>
+            <h3>課程重點</h3>
+            <ul class="points" id="infoPoints"></ul>
+          </div>
+          <div>
+            <h3>使用工具</h3>
+            <div class="tags" id="infoTools"></div>
+            <a class="resource" id="infoFb" href="#" target="_blank" rel="noopener noreferrer">查看 Facebook 研習貼文 ↗</a>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <aside class="remote" aria-label="遙控選台器">
+      <div class="ir-window" aria-hidden="true"></div>
+      <div class="remote-brand">
+        <div class="name">AI課堂頻道遙控器</div>
+        <div class="sub">呂岳霖線上研習</div>
+      </div>
+      <nav class="channel-grid" id="channelGrid" aria-label="頻道按鍵"></nav>
+      <div class="pad">
+        <button class="pad-btn" id="prevBtn" type="button" aria-label="上一台">◀ 上一台</button>
+        <button class="pad-btn ok" id="okBtn" type="button" aria-label="播放目前頻道">OK</button>
+        <button class="pad-btn" id="nextBtn" type="button" aria-label="下一台">下一台 ▶</button>
+      </div>
+      <p class="remote-note">點任一台，影片直接在左側預覽窗播放</p>
+    </aside>
+  </main>
+
+  <section class="timeline" aria-label="研習成長歷程">
+    <div class="timeline-head">
+      <h2>研習成長歷程</h2>
+      <p>2023 → 2026，從 ChatGPT 初體驗到 AI 導演與神隊友</p>
+    </div>
+    <div class="timeline-grid" id="timelineGrid"></div>
+  </section>
+
+  <footer class="tech-footer">
+    <div class="grid-floor" aria-hidden="true"></div>
+    <div class="equalizer" id="equalizer" aria-hidden="true"></div>
+    <div class="marquee" aria-hidden="true"><div class="marquee-track" id="marqueeTrack"></div></div>
+    <div class="footer-brand">AI課堂頻道遙控器｜呂岳霖線上研習 2023–2026</div>
+  </footer>
+</div>
+
+<script>
+var CHANNELS = [
+  {
+    ch:1, id:"T_ojOy77DCw", color:"#ff8a3d", soft:"rgba(255,138,61,.22)",
+    date:"2026-06-26 20:00–22:00", shortDate:"2026-06-26", duration:"2:04:52",
+    title:"《AI神隊友來了－照片、圖片、歌曲一次搞定！》",
+    occasion:"「國小科技攜手 線上共備」分享",
+    summary:"四個 AI 法寶一次到位：個人 Q 版角色、學生照片隱私保護、知識圖表視覺化、班級歌曲創作，讓照片、圖片與歌曲都能快速完成。",
+    points:["ChatGPT 生成個人 Q 版角色，打造教師專屬數位分身","學生照片去識別化，兼顧分享效果與隱私保護","NotebookLM 把知識內容轉成清楚的資訊圖表","Suno 創作班級歌曲，讓學習成果更有記憶點"],
+    tools:["ChatGPT","NotebookLM","Suno","Padlet","照片去識別化"],
+    fb:"https://facebook.com/1514198755/posts/pfbid0ZqRusr8KiRNQmy86EBsKXh6giF6ZhnvomhWwsxbaqYBhWAAqGYP6gPxaVDG9aymel/"
+  },
+  {
+    ch:2, id:"vnJzUlrw5tI", color:"#b79cff", soft:"rgba(167,139,250,.24)",
+    date:"2026-05-02 上午", shortDate:"2026-05-02", duration:"2:53:00",
+    title:"《AI導演養成班：Gemini×Flow×Canva創作術》",
+    occasion:"資訊議題輔導團線上研習主講",
+    summary:"從一張圖開始完成一部短片：Gemini 生圖、Flow 讓圖片動起來、Canva 剪輯美化成完整作品，最後進行實作分享。",
+    points:["Gemini 生成故事角色與場景圖片","Flow 把靜態圖片轉成流暢動態鏡頭","Canva 剪輯、配樂與美化成完整短片","學員實作分享，交流 AI 影音創作流程"],
+    tools:["Gemini","Flow","Canva","Suno","Padlet","GEM 機器人"],
+    fb:"https://facebook.com/1514198755/posts/pfbid02c3yByAYtyLssppaqvrMvbs9HUvPhfHq6Ce1B9nAn1gQEzUvRZNHUq2NfK5Cymh4hl/"
+  },
+  {
+    ch:3, id:"II50EWmF4iY", color:"#38d6e8", soft:"rgba(56,214,232,.20)",
+    date:"2025-11-08", shortDate:"2025-11-08", duration:"16:07",
+    title:"《AI創意學堂：語文×藝術×科技的跨域實踐》",
+    occasion:"2025 臺中課程博覽會 TED 短講（惠文高中）",
+    summary:"以 AI 為橋串連語文、藝術與科技，打造讓孩子會想像、能創作、敢表達的 AI 學習場域。",
+    points:["語文 × 藝術 × 科技跨域課程設計","AI 輔助想像、創作與表達","從課堂作品看見孩子的創造力","短講濃縮跨域實踐的核心方法"],
+    tools:["AI跨域教學","語文","藝術","科技"],
+    fb:"https://facebook.com/1514198755/posts/pfbid02RuYYYim1EsXh2iwT4ia9e9QyXmAvCQtR5FeJFZ1XaiJjJivnZXdMJtjDJJ3iGwLYl/"
+  },
+  {
+    ch:4, id:"6pMs9bFKl3c", color:"#ffc233", soft:"rgba(255,194,51,.20)",
+    date:"2025-04-12 09:00–12:00", shortDate:"2025-04-12", duration:"2:50:23",
+    title:"《AI教學魔法師：用AI讓課堂更有趣！》",
+    occasion:"臺中市資訊議題輔導團線上研習",
+    summary:"四款課堂 AI 工具實作：Padlet 創意展示、Padlet.TA 文生圖、Felo 心智圖簡報、Napkin 知識圖卡。",
+    points:["Padlet 創意展示，收集與呈現學員作品","Padlet.TA 文生圖，快速生成教學圖像","Felo 心智圖簡報，整理課程脈絡","Napkin 知識圖卡，把概念變成視覺圖解"],
+    tools:["Padlet","Padlet.TA","Felo","Napkin","Slido"],
+    fb:"https://facebook.com/1514198755/posts/pfbid0peUbaoESRvKqaALVD46sf2ErxwbDcNoPC4bSRAqDq8jdn3E1acYe3GtXVZEGk6RLl/"
+  },
+  {
+    ch:5, id:"NBr3scOQdoQ", color:"#5ea8ff", soft:"rgba(94,168,255,.22)",
+    date:"2024-04-13 上午", shortDate:"2024-04-13", duration:"3:03:05",
+    title:"《生成式AI在教學上的應用》",
+    occasion:"線上分享三小時課程",
+    summary:"比較 ChatGPT、ChatEveryWhere、Gemini、Bing Copilot 與 Suno 以文生樂的課堂應用，帶教師找到適合自己的 AI 工具組合。",
+    points:["ChatGPT 與 ChatEveryWhere 的教學應用比較","Gemini 與 Bing Copilot 的課堂使用情境","Suno 以文生樂，創作課堂歌曲","資訊教育素養導向的互動教學活動設計"],
+    tools:["ChatGPT","ChatEveryWhere","Gemini","Bing Copilot","Suno"],
+    fb:"https://facebook.com/1514198755/posts/pfbid0KWZQ4iTrqXmd5RxebBvpF4Ji4BxuwkJVzLBxkCAunD3ExbUm8wc9EWLfUvxY98W4l/"
+  },
+  {
+    ch:6, id:"BotMx5et5ZM", color:"#43e08a", soft:"rgba(67,224,138,.20)",
+    date:"2023-04-08 09:00–12:00", shortDate:"2023-04-08", duration:"3:05:10",
+    title:"《AI自動生成圖文影片教學～當ChatGPT遇上剪映》",
+    occasion:"資訊議題輔導團線上研習",
+    summary:"ChatGPT 剛興起時帶老師初體驗生成文稿，再用剪映自動生成圖文影片，搭配免費影音素材平台完成作品上傳分享，是 AI 影音創作的早期實踐場。前 26 分鐘無音訊，可直接跳過。",
+    points:["ChatGPT 初體驗：生成文稿與教學素材","剪映自動生成圖文影片","免費影音素材資源平台介紹","成品上傳與分享"],
+    tools:["ChatGPT","剪映","免費影音素材","StreamYard"],
+    fb:"https://facebook.com/1514198755/posts/pfbid02thpi4KnbdjHopRSRbJuam7R1oetEWuKs7JhrqoWTQ9HpmA4X1WZXTL49uWEAFzykl/"
+  }
+];
+
+var current = 0;
+var playerEl = document.getElementById("player");
+var channelGrid = document.getElementById("channelGrid");
+var timelineGrid = document.getElementById("timelineGrid");
+var playSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.8v16.4c0 .9 1 1.5 1.8 1L21 13a1.15 1.15 0 0 0 0-2L7.8 2.8C7 2.3 6 2.9 6 3.8Z"/></svg>';
+
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+
+/* 頻道按鍵：本身是 watch 連結備援，一般點擊 preventDefault 改在頁內播放 */
+CHANNELS.forEach(function(c, i){
+  var a = document.createElement("a");
+  a.className = "channel";
+  a.href = "https://www.youtube.com/watch?v=" + c.id;
+  a.style.setProperty("--ch", c.color);
+  a.setAttribute("aria-label", "播放 " + c.ch + " 台：" + c.title);
+  a.innerHTML =
+    '<img src="assets/' + c.id + '.jpg" alt="' + esc(c.title) + '影片縮圖" loading="' + (i < 2 ? "eager" : "lazy") + '">' +
+    '<span class="ch-badge">' + c.ch + ' 台</span>' +
+    '<span class="ch-play">' + playSvg + '</span>' +
+    '<span class="ch-eq" aria-hidden="true"><i></i><i></i><i></i></span>' +
+    '<span class="ch-title">' + esc(c.title) + '</span>' +
+    '<span class="ch-foot"><span>' + c.shortDate + '</span><span class="dur">' + c.duration + '</span></span>';
+  a.addEventListener("click", function(ev){
+    if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button === 1) return; /* 修飾鍵保留外連備援 */
+    ev.preventDefault();
+    playChannel(i, true, true);
+  });
+  channelGrid.appendChild(a);
+});
+
+/* 成長歷程：最早到最新（6台 → 1台） */
+CHANNELS.slice().reverse().forEach(function(c){
+  var idx = CHANNELS.indexOf(c);
+  var b = document.createElement("button");
+  b.type = "button";
+  b.className = "timeline-card";
+  b.style.setProperty("--ch", c.color);
+  b.setAttribute("aria-label", "播放 " + c.ch + " 台：" + c.title);
+  b.innerHTML =
+    '<div class="tl-dot" aria-hidden="true"></div>' +
+    '<div class="tl-meta"><span>' + c.shortDate + '</span><span class="ch">' + c.ch + ' 台</span></div>' +
+    '<h3>' + esc(c.title) + '</h3><p>' + esc(c.summary) + '</p>';
+  b.addEventListener("click", function(){ playChannel(idx, true, true); });
+  timelineGrid.appendChild(b);
+});
+
+/* 核心：每次切台重建 iframe，影片直接在預覽窗格內播放，絕不外連跳轉 */
+function loadPlayer(c, autoplay, muted){
+  playerEl.innerHTML = "";
+  var iframe = document.createElement("iframe");
+  var src = "https://www.youtube.com/embed/" + c.id + "?playsinline=1&rel=0";
+  if (autoplay) src += "&autoplay=1";
+  if (muted) src += "&mute=1";
+  iframe.src = src;
+  iframe.title = c.title + "（YouTube 播放器）";
+  iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+  iframe.allowFullscreen = true;
+  iframe.referrerPolicy = "strict-origin-when-cross-origin";
+  playerEl.appendChild(iframe);
+}
+
+function renderInfo(c){
+  document.documentElement.style.setProperty("--accent", c.color);
+  document.documentElement.style.setProperty("--accent-soft", c.soft);
+  document.getElementById("nowPlaying").textContent = "正在播放 " + c.ch + " 台" + c.title;
+  document.getElementById("infoChannel").textContent = c.ch + " 台";
+  document.getElementById("infoDate").textContent = c.date;
+  document.getElementById("infoDuration").textContent = "片長 " + c.duration;
+  document.getElementById("infoOccasion").textContent = c.occasion;
+  document.getElementById("infoTitle").textContent = c.title;
+  document.getElementById("infoSummary").textContent = c.summary;
+  document.getElementById("infoPoints").innerHTML = c.points.map(function(p){
+    return "<li>" + esc(p) + "</li>";
+  }).join("");
+  document.getElementById("infoTools").innerHTML = c.tools.map(function(t){
+    return '<span class="tag">' + esc(t) + "</span>";
+  }).join("");
+  document.getElementById("infoFb").href = c.fb;
+
+  var cards = channelGrid.children;
+  for (var i = 0; i < cards.length; i++) cards[i].classList.toggle("active", i === current);
+  var tls = timelineGrid.children;
+  for (var j = 0; j < tls.length; j++) tls[j].classList.toggle("active", CHANNELS.length - 1 - j === current);
+}
+
+function playChannel(i, autoplay, scroll){
+  current = (i + CHANNELS.length) % CHANNELS.length;
+  var c = CHANNELS[current];
+  loadPlayer(c, autoplay, false);
+  renderInfo(c);
+  if (scroll && window.innerWidth <= 1020){
+    document.getElementById("playerShell").scrollIntoView({behavior:"smooth", block:"start"});
+  }
+}
+
+document.getElementById("prevBtn").addEventListener("click", function(){ playChannel(current - 1, true, true); });
+document.getElementById("nextBtn").addEventListener("click", function(){ playChannel(current + 1, true, true); });
+document.getElementById("okBtn").addEventListener("click", function(){ playChannel(current, true, true); });
+
+document.addEventListener("keydown", function(ev){
+  if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
+  var n = parseInt(ev.key, 10);
+  if (n >= 1 && n <= CHANNELS.length){ playChannel(n - 1, true, true); }
+  else if (ev.key === "ArrowLeft"){ playChannel(current - 1, true, true); }
+  else if (ev.key === "ArrowRight"){ playChannel(current + 1, true, true); }
+});
+
+/* 底部等化器與工具跑馬燈 */
+var eq = document.getElementById("equalizer");
+for (var k = 0; k < 36; k++){
+  var bar = document.createElement("i");
+  bar.style.height = (26 + Math.round(48 * Math.abs(Math.sin(k * 1.7)))) + "px";
+  bar.style.animationDelay = (-(k % 9) * 0.13) + "s";
+  bar.style.animationDuration = (0.85 + (k % 5) * 0.14) + "s";
+  eq.appendChild(bar);
+}
+var tools = ["ChatGPT","Gemini","Flow","Canva","Suno","NotebookLM","Padlet","Padlet.TA","Felo","Napkin","ChatEveryWhere","Bing Copilot","剪映","GEM 機器人","Slido","StreamYard"];
+var track = document.getElementById("marqueeTrack");
+var seq = tools.map(function(t){ return "<span>" + esc(t) + "</span><span aria-hidden=\"true\">✦</span>"; }).join("");
+track.innerHTML = seq + seq;
+
+/* 預設開啟 1 台：靜音自動播放顯示播放器，點任一台即有聲直接播放 */
+loadPlayer(CHANNELS[0], true, true);
+renderInfo(CHANNELS[0]);
+</script>
+</body>
+</html>
