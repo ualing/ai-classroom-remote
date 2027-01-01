@@ -424,7 +424,7 @@ CHANNELS.forEach(function(c, i){
   a.style.setProperty("--ch", c.color);
   a.setAttribute("aria-label", "播放 " + c.ch + " 台：" + c.title);
   a.innerHTML =
-    '<img src="assets/' + c.id + '.jpg" alt="' + esc(c.title) + '影片縮圖" loading="' + (i < 2 ? "eager" : "lazy") + '">' +
+    '<img src="https://i.ytimg.com/vi/' + c.id + '/hqdefault.jpg" alt="' + esc(c.title) + '影片縮圖" loading="' + (i < 2 ? "eager" : "lazy") + '">' +
     '<span class="ch-badge">' + c.ch + ' 台</span>' +
     '<span class="ch-play">' + playSvg + '</span>' +
     '<span class="ch-eq" aria-hidden="true"><i></i><i></i><i></i></span>' +
