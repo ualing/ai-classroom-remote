@@ -85,10 +85,12 @@ h1{margin:0; font-family:"Noto Serif TC",serif; font-weight:900; letter-spacing:
   color:#dbe7ff; font-weight:700; font-size:.92rem; backdrop-filter:blur(8px); white-space:nowrap}
 .stat b{color:var(--gold2)}
 
-/* ---------- 主版面 ---------- */
-.layout{display:grid; grid-template-columns:minmax(0,1fr) 368px; gap:clamp(18px,2.4vw,34px); align-items:start}
-.screen-col{min-width:0}
-.player-shell{position:relative; padding:10px; border-radius:28px;
+/* ---------- 主版面 ----------
+   桌面：左欄預覽窗＋簡介、右欄遙控器（跨兩列 sticky）
+   手機：單欄重排為 預覽窗 → 遙控器 → 簡介（同一份 DOM，靠 grid-area 換序） */
+.layout{display:grid; grid-template-columns:minmax(0,1fr) 368px; gap:clamp(18px,2.4vw,34px); align-items:start;
+  grid-template-areas:"player remote" "info remote"}
+.player-shell{grid-area:player; min-width:0; position:relative; padding:10px; border-radius:28px;
   background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.03) 38%,rgba(0,0,0,.35));
   border:1px solid color-mix(in srgb,var(--accent) 55%,transparent);
   box-shadow:0 0 0 1px rgba(255,255,255,.05),0 24px 70px rgba(0,0,0,.55),0 0 54px var(--accent-soft);
@@ -102,7 +104,7 @@ h1{margin:0; font-family:"Noto Serif TC",serif; font-weight:900; letter-spacing:
 @keyframes eq{from{transform:scaleY(.35)}to{transform:scaleY(1)}}
 .now-bar .hint{margin-left:auto; color:var(--muted); font-weight:500; font-size:.85rem}
 
-.info{margin-top:18px; padding:clamp(20px,2.6vw,32px); border-radius:var(--radius);
+.info{grid-area:info; min-width:0; padding:clamp(20px,2.6vw,32px); border-radius:var(--radius);
   background:linear-gradient(165deg,rgba(17,29,54,.92),rgba(7,13,26,.94));
   border:1px solid var(--line); box-shadow:0 22px 54px rgba(0,0,0,.42)}
 .info-meta{display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; color:var(--accent); font-weight:900; letter-spacing:.03em}
@@ -124,7 +126,7 @@ h1{margin:0; font-family:"Noto Serif TC",serif; font-weight:900; letter-spacing:
 .resource:hover{filter:brightness(1.06)}
 
 /* ---------- 遙控器 ---------- */
-.remote{position:sticky; top:18px; padding:20px 18px 22px; border-radius:46px;
+.remote{grid-area:remote; align-self:start; position:sticky; top:18px; padding:20px 18px 22px; border-radius:46px;
   background:
     radial-gradient(120% 60% at 50% 0%,rgba(255,255,255,.13),transparent 55%),
     linear-gradient(165deg,#1b2947 0%,#0c1528 52%,#070d1a 100%);
@@ -183,24 +185,32 @@ h1{margin:0; font-family:"Noto Serif TC",serif; font-weight:900; letter-spacing:
   box-shadow:0 12px 28px rgba(217,169,79,.34),inset 0 2px 3px rgba(255,255,255,.8),inset 0 -8px 16px rgba(90,58,8,.45)}
 .remote-note{margin:14px 4px 0; text-align:center; color:#8296bb; font-size:.8rem; line-height:1.6}
 
-/* ---------- 成長歷程 ---------- */
+/* ---------- 成長歷程：單欄直線時間軸（最早在上 → 最新在下） ---------- */
 .timeline{margin-top:clamp(34px,5vw,58px)}
-.timeline-head{display:flex; flex-wrap:wrap; align-items:baseline; gap:10px 18px; margin-bottom:18px}
+.timeline-head{display:flex; flex-wrap:wrap; align-items:baseline; gap:10px 18px; margin-bottom:22px}
 .timeline-head h2{margin:0; font-family:"Noto Serif TC",serif; font-size:clamp(1.6rem,3vw,2.2rem); font-weight:900}
 .timeline-head p{margin:0; color:var(--muted); font-weight:700}
-.timeline-grid{position:relative; display:grid; grid-template-columns:repeat(3,1fr); gap:16px}
-.timeline-grid::before{content:""; position:absolute; left:2%; right:2%; top:34px; height:2px;
-  background:linear-gradient(90deg,transparent,rgba(232,196,118,.55),rgba(120,200,255,.55),transparent)}
-.timeline-card{position:relative; text-align:left; cursor:pointer; padding:20px; border-radius:20px;
+.timeline-grid{position:relative; display:grid; grid-template-columns:minmax(0,1fr); gap:18px;
+  max-width:940px; margin:0 auto; padding:6px 0}
+/* 一條直線由上到下貫穿六個節點 */
+.timeline-grid::before{content:""; position:absolute; left:26px; top:14px; bottom:14px; width:3px; border-radius:3px;
+  background:linear-gradient(180deg,#43e08a 0%,#5ea8ff 22%,#ffc233 44%,#38d6e8 62%,#b79cff 82%,#ff8a3d 100%);
+  box-shadow:0 0 14px rgba(120,200,255,.35)}
+.timeline-card{position:relative; margin-left:68px; text-align:left; cursor:pointer; padding:20px 24px; border-radius:20px;
   background:linear-gradient(165deg,rgba(17,29,54,.9),rgba(7,13,26,.94)); border:1px solid var(--line);
-  box-shadow:0 18px 42px rgba(0,0,0,.36); transition:transform .18s ease,border-color .25s ease}
-.timeline-card:hover{transform:translateY(-3px); border-color:color-mix(in srgb,var(--ch) 65%,transparent)}
+  box-shadow:0 18px 42px rgba(0,0,0,.36); transition:transform .18s ease,border-color .25s ease,box-shadow .25s ease}
+/* 節點連到卡片的橫線 */
+.timeline-card::before{content:""; position:absolute; left:-41px; top:32px; width:41px; height:2px;
+  background:linear-gradient(90deg,var(--ch),color-mix(in srgb,var(--ch) 25%,transparent))}
+.timeline-card:hover{transform:translateX(4px); border-color:color-mix(in srgb,var(--ch) 65%,transparent)}
 .timeline-card.active{border-color:var(--ch); box-shadow:0 0 30px color-mix(in srgb,var(--ch) 32%,transparent)}
-.tl-dot{width:15px;height:15px;border-radius:50%;background:var(--ch);box-shadow:0 0 0 5px rgba(5,9,20,.9),0 0 18px var(--ch);margin-bottom:16px}
-.tl-meta{display:flex; justify-content:space-between; gap:10px; color:var(--muted); font-weight:900; font-size:.86rem}
-.tl-meta .ch{color:var(--ch)}
-.timeline-card h3{margin:9px 0 8px; font-size:1.08rem; line-height:1.5}
-.timeline-card p{margin:0; color:#b9c9e8; line-height:1.65; font-size:.92rem}
+.tl-dot{position:absolute; left:-49px; top:24px; width:17px; height:17px; border-radius:50%; background:var(--ch);
+  box-shadow:0 0 0 5px rgba(5,9,20,.92),0 0 20px var(--ch)}
+.timeline-card.active .tl-dot{box-shadow:0 0 0 5px rgba(5,9,20,.92),0 0 0 8px color-mix(in srgb,var(--ch) 45%,transparent),0 0 26px var(--ch)}
+.tl-meta{display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; color:var(--muted); font-weight:900; font-size:.9rem; letter-spacing:.03em}
+.tl-meta .ch{color:#10131c; background:var(--ch); padding:3px 11px; border-radius:999px; font-size:.85rem}
+.timeline-card h3{margin:10px 0 8px; font-size:1.16rem; line-height:1.5}
+.timeline-card p{margin:0; color:#b9c9e8; line-height:1.65; font-size:.94rem}
 
 /* ---------- 底部科技動畫 ---------- */
 .tech-footer{position:relative; margin-top:clamp(42px,6vw,72px); padding:34px 0 30px; overflow:hidden;
@@ -226,14 +236,14 @@ h1{margin:0; font-family:"Noto Serif TC",serif; font-weight:900; letter-spacing:
 
 @media (max-width:1020px){
   .layout{grid-template-columns:minmax(0,1fr) 330px}
-  .timeline-grid{grid-template-columns:repeat(2,1fr)}
 }
 @media (max-width:820px){
   .wrap{padding-top:18px}
   header{align-items:flex-start}
   .stats{justify-content:flex-start}
-  .layout{grid-template-columns:minmax(0,1fr)}
-  .remote{position:relative; top:auto; width:min(430px,100%); margin:4px auto 0}
+  /* 手機順序：預覽窗 → 遙控器 → 各台簡介 */
+  .layout{grid-template-columns:minmax(0,1fr); grid-template-areas:"player" "remote" "info"}
+  .remote{position:relative; top:auto; width:min(430px,100%); margin:0 auto}
   .info-grid{grid-template-columns:1fr}
   .now-bar .hint{display:none}
   .beam{width:62vw}
@@ -244,8 +254,12 @@ h1{margin:0; font-family:"Noto Serif TC",serif; font-weight:900; letter-spacing:
   .stat{font-size:.84rem;padding:8px 12px}
   .player-shell{padding:6px;border-radius:22px}
   .player{border-radius:16px}
-  .timeline-grid{grid-template-columns:1fr}
-  .timeline-grid::before{display:none}
+  /* 手機同樣直線排列，軸線靠左收窄 */
+  .timeline-grid::before{left:17px}
+  .timeline-card{margin-left:48px; padding:17px 18px}
+  .timeline-card::before{left:-29px; width:29px; top:29px}
+  .tl-dot{left:-37px; top:21px; width:15px; height:15px}
+  .timeline-card h3{font-size:1.04rem}
   .remote{border-radius:38px;padding:17px 14px 19px}
   .ch-title{font-size:.74rem}
 }
@@ -279,8 +293,7 @@ h1{margin:0; font-family:"Noto Serif TC",serif; font-weight:900; letter-spacing:
   </header>
 
   <main class="layout">
-    <section class="screen-col" aria-label="影片預覽與研習資訊">
-      <div class="player-shell" id="playerShell">
+      <div class="player-shell" id="playerShell" aria-label="影片預覽窗格">
         <div class="player" id="player" aria-label="YouTube 影片播放窗格"></div>
         <div class="now-bar">
           <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -310,7 +323,6 @@ h1{margin:0; font-family:"Noto Serif TC",serif; font-weight:900; letter-spacing:
           </div>
         </div>
       </article>
-    </section>
 
     <aside class="remote" aria-label="遙控選台器">
       <div class="ir-window" aria-hidden="true"></div>
@@ -324,7 +336,7 @@ h1{margin:0; font-family:"Noto Serif TC",serif; font-weight:900; letter-spacing:
         <button class="pad-btn ok" id="okBtn" type="button" aria-label="播放目前頻道">OK</button>
         <button class="pad-btn" id="nextBtn" type="button" aria-label="下一台">下一台 ▶</button>
       </div>
-      <p class="remote-note">點任一台，影片直接在左側預覽窗播放</p>
+      <p class="remote-note">點任一台，影片直接在預覽窗播放</p>
     </aside>
   </main>
 
